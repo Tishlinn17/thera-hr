@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive HR & Admin Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .sidebar-item.active { background-color: #3b82f6; color: white; }
+        .role-badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+        .role-admin { background-color: #fef3c7; color: #92400e; }
+        .role-hr { background-color: #dbeafe; color: #1e40af; }
+        .role-manager { background-color: #d1fae5; color: #065f46; }
+        .role-employee { background-color: #f3e8ff; color: #6b21a8; }
+        .role-contractor { background-color: #fce7f3; color: #be185d; }
+        .expiring-soon { background-color: #fef3c7; border-left: 4px solid #f59e0b; }
+        .expired { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .valid { background-color: #d1fae5; border-left: 4px solid #10b981; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white shadow-lg">
+            <div class="p-6 border-b">
+                <h1 class="text-xl font-bold text-gray-800">HR & Admin Portal</h1>
+                <p class="text-sm text-gray-600">Complete Management System</p>
+                <div class="mt-4">
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Current User Role:</label>
+                    <select id="user-role-selector" onchange="switchUserRole()" class="w-full p-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="platform-admin">Platform Administrator</option>
+                        <option value="super-admin">Company Super Admin</option>
+                        <option value="regular-user">Regular User</option>
+                    </select>
+                </div>
+                <div id="company-selector" class="mt-3" style="display: none;">
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Current Company:</label>
+                    <select id="current-company" onchange="switchCompany()" class="w-full p-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="evolve-yourself">Evolve Yourself</option>
+                        <option value="sims-social">Sims Social Service</option>
+                        <option value="mindful-wellness">Mindful Wellness Center</option>
+                        <option value="community-care">Community Care Solutions</option>
+                    </select>
+                </div>
+            </div>
+            <nav class="mt-6">
+                <div class="px-4 space-y-2">
+                    <!-- HR Management Section -->
+                    <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">HR Management</div>
+                    <button onclick="showTab('dashboard')" class="sidebar-item active w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                        📊 HR Dashboard
+                    </button>
+                    <button onclick="showTab('employees')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                        👥 Employee Management
+                    </button>
+                    <button onclick="showTab('employee-files')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                        📁 Digital Employee Files
+                    </button>
+                    <button onclick="showTab('credentialing')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                        🏥 Credentialing
+                    </button>
+                    <button onclick="showTab('time-off')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                        🏖️ Time Off Management
+                    </button>
+                    <button onclick="showTab('training')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                        🎓 Training & Development
+                    </button>
+                    
+                    <!-- Admin Section -->
+                    <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 mt-6">System Admin</div>
+                    <!-- Platform Admin Only Sections -->
+                    <div id="platform-admin-sections" style="display: none;">
+                        <button onclick="showTab('platform-overview')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            🌐 Platform Overview
+                        </button>
+                        <button onclick="showTab('company-management')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            🏢 Company Management
+                        </button>
+                        <button onclick="showTab('platform-subscriptions')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            📊 Platform Subscriptions
+                        </button>
+                        <button onclick="showTab('platform-payments')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            💳 Platform Payments
+                        </button>
+                        <button onclick="showTab('platform-analytics')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            📈 Platform Analytics
+                        </button>
+                    </div>
+                    <!-- Company Super Admin Sections -->
+                    <div id="super-admin-sections">
+                        <button onclick="showTab('users')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            👤 User Management
+                        </button>
+                        <button onclick="showTab('roles')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            🔐 Roles & Permissions
+                        </button>
+                        <button onclick="showTab('companies')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            🏢 Company Settings
+                        </button>
+                        <button onclick="showTab('audit')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            📋 Audit Logs
+                        </button>
+                        <button onclick="showTab('security')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            🛡️ Security Settings
+                        </button>
+                        <button onclick="showTab('payments')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            💳 Payment Systems
+                        </button>
+                        <button onclick="showTab('subscriptions')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            📊 Subscription Management
+                        </button>
+                    </div>
+                    <!-- Regular User Section -->
+                    <div id="regular-user-sections" style="display: none;">
+                        <button onclick="showTab('profile')" class="sidebar-item w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 transition-colors">
+                            👤 My Profile
+                        </button>
+                    </div>
+                    
+                    <div class="border-t pt-4 mt-4">
+                        <button onclick="returnToDashboard()" class="w-full text-left px-4 py-3 rounded-lg text-blue-700 hover:bg-blue-50 transition-colors font-medium">
+                            🏠 Back to Dashboard
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <!-- Platform Overview Tab -->
+            <div id="platform-overview" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Platform Overview</h2>
+                    <p class="text-gray-600">Multi-tenant platform management and analytics</p>
+                </div>
+
+                <!-- Platform Statistics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Companies</p>
+                                <p class="text-2xl font-bold text-blue-600">47</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <span class="text-blue-600 text-xl">🏢</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Active Subscriptions</p>
+                                <p class="text-2xl font-bold text-green-600">42</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <span class="text-green-600 text-xl">✅</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Monthly Revenue</p>
+                                <p class="text-2xl font-bold text-purple-600">$24,890</p>
+                            </div>
+                            <div class="bg-purple-100 p-3 rounded-lg">
+                                <span class="text-purple-600 text-xl">💰</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Users</p>
+                                <p class="text-2xl font-bold text-orange-600">1,247</p>
+                            </div>
+                            <div class="bg-orange-100 p-3 rounded-lg">
+                                <span class="text-orange-600 text-xl">👥</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Platform Activity -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Recent Company Activity</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-green-100 p-2 rounded-full">
+                                    <span class="text-green-600">🏢</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">New company registered: Mindful Wellness Center</p>
+                                    <p class="text-xs text-gray-500">2 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-blue-100 p-2 rounded-full">
+                                    <span class="text-blue-600">💳</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">Subscription upgraded: Evolve Yourself → Professional</p>
+                                    <p class="text-xs text-gray-500">4 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-yellow-100 p-2 rounded-full">
+                                    <span class="text-yellow-600">⚠️</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">Payment failed: Community Care Solutions</p>
+                                    <p class="text-xs text-gray-500">1 day ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Platform Health</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                                <span class="text-sm font-medium">System Uptime</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">99.9%</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                <span class="text-sm font-medium">Active Sessions</span>
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">342</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                                <span class="text-sm font-medium">API Requests (24h)</span>
+                                <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-medium">45.2K</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HR Dashboard Tab -->
+            <div id="dashboard" class="tab-content active p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">HR Dashboard</h2>
+                    <p class="text-gray-600">Overview of HR metrics and employee information</p>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Employees</p>
+                                <p class="text-2xl font-bold text-gray-800">47</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <span class="text-blue-600 text-xl">👥</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Pending Time Off</p>
+                                <p class="text-2xl font-bold text-yellow-600">8</p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <span class="text-yellow-600 text-xl">⏳</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Expiring Licenses</p>
+                                <p class="text-2xl font-bold text-red-600">5</p>
+                            </div>
+                            <div class="bg-red-100 p-3 rounded-lg">
+                                <span class="text-red-600 text-xl">⚠️</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Training Due</p>
+                                <p class="text-2xl font-bold text-orange-600">12</p>
+                            </div>
+                            <div class="bg-orange-100 p-3 rounded-lg">
+                                <span class="text-orange-600 text-xl">🎓</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Alerts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Recent Activity</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-green-100 p-2 rounded-full">
+                                    <span class="text-green-600">✓</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">Sarah Johnson approved time off request</p>
+                                    <p class="text-xs text-gray-500">2 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-blue-100 p-2 rounded-full">
+                                    <span class="text-blue-600">👤</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">New employee onboarding completed</p>
+                                    <p class="text-xs text-gray-500">4 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-yellow-100 p-2 rounded-full">
+                                    <span class="text-yellow-600">📋</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">Training module updated</p>
+                                    <p class="text-xs text-gray-500">1 day ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Priority Alerts</h3>
+                        <div class="space-y-4">
+                            <div class="p-3 bg-red-50 border border-red-200 rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-red-600">🚨</span>
+                                    <p class="font-medium text-sm text-red-800">CPR Certification Expiring</p>
+                                </div>
+                                <p class="text-xs text-red-600 mt-1">3 employees need CPR renewal within 30 days</p>
+                            </div>
+                            <div class="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-yellow-600">⚠️</span>
+                                    <p class="font-medium text-sm text-yellow-800">Driver's License Updates</p>
+                                </div>
+                                <p class="text-xs text-yellow-600 mt-1">2 employees need to update license information</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-blue-600">📋</span>
+                                    <p class="font-medium text-sm text-blue-800">Credentialing Review</p>
+                                </div>
+                                <p class="text-xs text-blue-600 mt-1">Annual credentialing review due for 5 employees</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Management Tab -->
+            <div id="employees" class="tab-content p-8">
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Employee Management</h2>
+                            <p class="text-gray-600">Manage employee information and records</p>
+                        </div>
+                        <button onclick="openAddEmployeeModal()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            + Add New Employee
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Employee Search and Filter -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <input type="text" id="employee-search" placeholder="Search employees..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <select id="department-filter" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">All Departments</option>
+                                <option value="hr">Human Resources</option>
+                                <option value="it">Information Technology</option>
+                                <option value="finance">Finance</option>
+                                <option value="operations">Operations</option>
+                            </select>
+                        </div>
+                        <div>
+                            <select id="employment-status" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="terminated">Terminated</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                                Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee List -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Employee</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Department</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Position</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Hire Date</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Status</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="bg-blue-100 p-2 rounded-full">
+                                                <span class="text-blue-600 font-medium">SJ</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-800">Sarah Johnson</p>
+                                                <p class="text-sm text-gray-600">sarah.j@company.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">Human Resources</td>
+                                    <td class="py-4 px-6">HR Manager</td>
+                                    <td class="py-4 px-6">Jan 15, 2020</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Active</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="viewEmployeeFile('sarah.j')" class="text-blue-600 hover:text-blue-800 text-sm">View File</button>
+                                            <button onclick="editEmployee('sarah.j')" class="text-green-600 hover:text-green-800 text-sm">Edit</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="bg-green-100 p-2 rounded-full">
+                                                <span class="text-green-600 font-medium">MC</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-800">Mike Chen</p>
+                                                <p class="text-sm text-gray-600">mike.c@company.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">Information Technology</td>
+                                    <td class="py-4 px-6">Senior Developer</td>
+                                    <td class="py-4 px-6">Mar 22, 2019</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Active</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="viewEmployeeFile('mike.c')" class="text-blue-600 hover:text-blue-800 text-sm">View File</button>
+                                            <button onclick="editEmployee('mike.c')" class="text-green-600 hover:text-green-800 text-sm">Edit</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Digital Employee Files Tab -->
+            <div id="employee-files" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Digital Employee Files</h2>
+                    <p class="text-gray-600">Manage employee documents and track expiration dates</p>
+                </div>
+
+                <!-- Employee Selection -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border mb-6">
+                    <div class="flex items-center space-x-4">
+                        <label class="text-sm font-medium text-gray-700">Select Employee:</label>
+                        <select id="file-employee-select" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" onchange="loadEmployeeFile()">
+                            <option value="">Choose an employee...</option>
+                            <option value="sarah.j">Sarah Johnson - HR Manager</option>
+                            <option value="mike.c">Mike Chen - Senior Developer</option>
+                            <option value="emily.b">Emily Brown - Nurse</option>
+                            <option value="david.w">David Wilson - Social Worker</option>
+                        </select>
+                        <button onclick="uploadDocument()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            📎 Upload Document
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Document Categories -->
+                <div id="employee-file-content" class="grid grid-cols-1 lg:grid-cols-2 gap-8" style="display: none;">
+                    <!-- Professional Licenses & Certifications -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">🏥</span>
+                            Professional Licenses & Certifications
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border rounded-lg expiring-soon">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="font-medium">Registered Nurse License</h4>
+                                        <p class="text-sm text-gray-600">License #: RN123456789</p>
+                                    </div>
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Expires Soon</span>
+                                </div>
+                                <div class="text-sm">
+                                    <p><strong>Issued:</strong> Jan 15, 2021</p>
+                                    <p><strong>Expires:</strong> Jan 15, 2024</p>
+                                    <p><strong>Issuing Authority:</strong> State Board of Nursing</p>
+                                </div>
+                                <div class="mt-3 flex space-x-2">
+                                    <button onclick="viewDocument('rn-license')" class="text-blue-600 hover:text-blue-800 text-sm">View</button>
+                                    <button onclick="renewLicense('rn-license')" class="text-green-600 hover:text-green-800 text-sm">Renew</button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border rounded-lg valid">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="font-medium">CPR Certification</h4>
+                                        <p class="text-sm text-gray-600">Cert #: CPR987654321</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Valid</span>
+                                </div>
+                                <div class="text-sm">
+                                    <p><strong>Issued:</strong> Jun 10, 2023</p>
+                                    <p><strong>Expires:</strong> Jun 10, 2025</p>
+                                    <p><strong>Issuing Authority:</strong> American Heart Association</p>
+                                </div>
+                                <div class="mt-3 flex space-x-2">
+                                    <button onclick="viewDocument('cpr-cert')" class="text-blue-600 hover:text-blue-800 text-sm">View</button>
+                                    <button onclick="renewLicense('cpr-cert')" class="text-green-600 hover:text-green-800 text-sm">Renew</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personal Documents -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">🆔</span>
+                            Personal Documents
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border rounded-lg valid">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="font-medium">Driver's License</h4>
+                                        <p class="text-sm text-gray-600">License #: DL123456789</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Valid</span>
+                                </div>
+                                <div class="text-sm">
+                                    <p><strong>Issued:</strong> Mar 20, 2020</p>
+                                    <p><strong>Expires:</strong> Mar 20, 2025</p>
+                                    <p><strong>State:</strong> California</p>
+                                </div>
+                                <div class="mt-3 flex space-x-2">
+                                    <button onclick="viewDocument('drivers-license')" class="text-blue-600 hover:text-blue-800 text-sm">View</button>
+                                    <button onclick="updateDocument('drivers-license')" class="text-green-600 hover:text-green-800 text-sm">Update</button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border rounded-lg expired">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="font-medium">TB Skin Test</h4>
+                                        <p class="text-sm text-gray-600">Test Date: Dec 15, 2022</p>
+                                    </div>
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Expired</span>
+                                </div>
+                                <div class="text-sm">
+                                    <p><strong>Result:</strong> Negative</p>
+                                    <p><strong>Next Due:</strong> Dec 15, 2023</p>
+                                    <p><strong>Provider:</strong> Occupational Health Services</p>
+                                </div>
+                                <div class="mt-3 flex space-x-2">
+                                    <button onclick="viewDocument('tb-test')" class="text-blue-600 hover:text-blue-800 text-sm">View</button>
+                                    <button onclick="scheduleTest('tb-test')" class="text-red-600 hover:text-red-800 text-sm">Schedule New</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insurance Documents -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">🛡️</span>
+                            Insurance Documents
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border rounded-lg valid">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="font-medium">Professional Liability Insurance</h4>
+                                        <p class="text-sm text-gray-600">Policy #: PLI789123456</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Valid</span>
+                                </div>
+                                <div class="text-sm">
+                                    <p><strong>Provider:</strong> Medical Protective</p>
+                                    <p><strong>Coverage:</strong> $1,000,000 / $3,000,000</p>
+                                    <p><strong>Expires:</strong> Aug 15, 2024</p>
+                                </div>
+                                <div class="mt-3 flex space-x-2">
+                                    <button onclick="viewDocument('liability-insurance')" class="text-blue-600 hover:text-blue-800 text-sm">View</button>
+                                    <button onclick="renewInsurance('liability-insurance')" class="text-green-600 hover:text-green-800 text-sm">Renew</button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border rounded-lg expiring-soon">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="font-medium">Auto Insurance</h4>
+                                        <p class="text-sm text-gray-600">Policy #: AUTO456789123</p>
+                                    </div>
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Expires Soon</span>
+                                </div>
+                                <div class="text-sm">
+                                    <p><strong>Provider:</strong> State Farm</p>
+                                    <p><strong>Vehicle:</strong> 2020 Honda Civic</p>
+                                    <p><strong>Expires:</strong> Jan 30, 2024</p>
+                                </div>
+                                <div class="mt-3 flex space-x-2">
+                                    <button onclick="viewDocument('auto-insurance')" class="text-blue-600 hover:text-blue-800 text-sm">View</button>
+                                    <button onclick="renewInsurance('auto-insurance')" class="text-green-600 hover:text-green-800 text-sm">Renew</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document Summary -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">📋</span>
+                            Document Status Summary
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                                <span class="text-sm font-medium">Valid Documents</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">4</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                                <span class="text-sm font-medium">Expiring Soon (30 days)</span>
+                                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium">2</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                                <span class="text-sm font-medium">Expired Documents</span>
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium">1</span>
+                            </div>
+                        </div>
+                        <button onclick="generateComplianceReport()" class="w-full mt-4 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            Generate Compliance Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credentialing Tab -->
+            <div id="credentialing" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Credentialing Management</h2>
+                    <p class="text-gray-600">Manage provider credentialing for managed care organizations</p>
+                </div>
+
+                <!-- Provider Selection -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border mb-6">
+                    <div class="flex items-center space-x-4">
+                        <label class="text-sm font-medium text-gray-700">Select Provider:</label>
+                        <select id="credentialing-provider-select" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" onchange="loadProviderCredentials()">
+                            <option value="">Choose a provider...</option>
+                            <option value="dr.smith">Dr. Sarah Smith - Psychiatrist</option>
+                            <option value="dr.johnson">Dr. Michael Johnson - Psychologist</option>
+                            <option value="lcsw.brown">Emily Brown, LCSW - Clinical Social Worker</option>
+                        </select>
+                        <button onclick="addNewProvider()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            + Add Provider
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Credentialing Information -->
+                <div id="credentialing-content" class="grid grid-cols-1 lg:grid-cols-2 gap-8" style="display: none;">
+                    <!-- Basic Provider Information -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">👨‍⚕️</span>
+                            Provider Information
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">NPI Number</label>
+                                    <input type="text" value="1234567890" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">DEA Number</label>
+                                    <input type="text" value="BS1234567" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Professional License Number</label>
+                                <input type="text" value="PSY12345" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">License State</label>
+                                    <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        <option>California</option>
+                                        <option>New York</option>
+                                        <option>Texas</option>
+                                        <option>Florida</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">License Expiration</label>
+                                    <input type="date" value="2024-12-31" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Specialty</label>
+                                <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option>Psychiatry</option>
+                                    <option>Psychology</option>
+                                    <option>Clinical Social Work</option>
+                                    <option>Marriage & Family Therapy</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education & Training -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">🎓</span>
+                            Education & Training
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-medium mb-2">Medical School</h4>
+                                <input type="text" value="University of California, San Francisco" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-2">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <input type="text" placeholder="Graduation Year" value="2015" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <input type="text" placeholder="Degree" value="MD" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-medium mb-2">Residency</h4>
+                                <input type="text" value="Stanford University Medical Center" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-2">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <input type="text" placeholder="Completion Year" value="2019" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <input type="text" placeholder="Specialty" value="Psychiatry" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-medium mb-2">Board Certification</h4>
+                                <input type="text" value="American Board of Psychiatry and Neurology" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-2">
+                                <input type="date" value="2020-06-15" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insurance & Malpractice -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">🛡️</span>
+                            Insurance & Malpractice
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Malpractice Insurance Carrier</label>
+                                <input type="text" value="The Doctors Company" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Policy Number</label>
+                                    <input type="text" value="MP123456789" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Expiration Date</label>
+                                    <input type="date" value="2024-08-31" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Per Occurrence Limit</label>
+                                    <input type="text" value="$1,000,000" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Aggregate Limit</label>
+                                    <input type="text" value="$3,000,000" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                    <span class="ml-2 text-sm text-gray-700">No malpractice claims or settlements</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Managed Care Organizations -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">🏥</span>
+                            Managed Care Organizations
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium">Blue Cross Blue Shield</h4>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Active</span>
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <p>Provider ID: BCBS123456</p>
+                                    <p>Effective Date: Jan 1, 2023</p>
+                                    <p>Next Review: Jan 1, 2026</p>
+                                </div>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium">Aetna</h4>
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Pending</span>
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <p>Application Submitted: Nov 15, 2023</p>
+                                    <p>Expected Approval: Jan 15, 2024</p>
+                                </div>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium">United Healthcare</h4>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Active</span>
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <p>Provider ID: UHC789012</p>
+                                    <p>Effective Date: Mar 1, 2022</p>
+                                    <p>Next Review: Mar 1, 2025</p>
+                                </div>
+                            </div>
+                            <button onclick="addMCO()" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                                + Add MCO Application
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Credentialing Actions -->
+                <div id="credentialing-actions" class="mt-8 bg-white p-6 rounded-xl shadow-sm border" style="display: none;">
+                    <h3 class="text-xl font-semibold mb-4">Credentialing Actions</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button onclick="generateCredentialingPacket()" class="bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            📋 Generate Credentialing Packet
+                        </button>
+                        <button onclick="submitMCOApplication()" class="bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors font-medium">
+                            📤 Submit MCO Application
+                        </button>
+                        <button onclick="scheduleCredentialingReview()" class="bg-yellow-600 text-white py-3 px-4 rounded-lg hover:bg-yellow-700 transition-colors font-medium">
+                            📅 Schedule Review
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Time Off Management Tab -->
+            <div id="time-off" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Time Off Management</h2>
+                    <p class="text-gray-600">Manage employee time off requests and approvals</p>
+                </div>
+
+                <!-- Time Off Statistics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Pending Requests</p>
+                                <p class="text-2xl font-bold text-yellow-600">8</p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <span class="text-yellow-600 text-xl">⏳</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Approved This Month</p>
+                                <p class="text-2xl font-bold text-green-600">24</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <span class="text-green-600 text-xl">✅</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Out Today</p>
+                                <p class="text-2xl font-bold text-blue-600">5</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <span class="text-blue-600 text-xl">🏖️</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Coverage Needed</p>
+                                <p class="text-2xl font-bold text-red-600">2</p>
+                            </div>
+                            <div class="bg-red-100 p-3 rounded-lg">
+                                <span class="text-red-600 text-xl">⚠️</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Requests -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden mb-8">
+                    <div class="p-6 border-b">
+                        <h3 class="text-xl font-semibold">Pending Time Off Requests</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Employee</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Type</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Dates</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Days</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Reason</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="bg-blue-100 p-2 rounded-full">
+                                                <span class="text-blue-600 font-medium text-sm">JD</span>
+                                            </div>
+                                            <span class="font-medium">John Doe</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Vacation</span>
+                                    </td>
+                                    <td class="py-4 px-6">Dec 20 - Dec 24, 2023</td>
+                                    <td class="py-4 px-6">5 days</td>
+                                    <td class="py-4 px-6">Holiday vacation</td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="approveTimeOff('john.doe')" class="text-green-600 hover:text-green-800 text-sm">Approve</button>
+                                            <button onclick="denyTimeOff('john.doe')" class="text-red-600 hover:text-red-800 text-sm">Deny</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="bg-green-100 p-2 rounded-full">
+                                                <span class="text-green-600 font-medium text-sm">EB</span>
+                                            </div>
+                                            <span class="font-medium">Emily Brown</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Sick Leave</span>
+                                    </td>
+                                    <td class="py-4 px-6">Dec 15, 2023</td>
+                                    <td class="py-4 px-6">1 day</td>
+                                    <td class="py-4 px-6">Medical appointment</td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="approveTimeOff('emily.brown')" class="text-green-600 hover:text-green-800 text-sm">Approve</button>
+                                            <button onclick="denyTimeOff('emily.brown')" class="text-red-600 hover:text-red-800 text-sm">Deny</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training & Development Tab -->
+            <div id="training" class="tab-content p-8">
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Training & Development</h2>
+                            <p class="text-gray-600">Manage employee training programs and certifications</p>
+                        </div>
+                        <button onclick="createTrainingProgram()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            + Create Training Program
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Training Statistics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Active Programs</p>
+                                <p class="text-2xl font-bold text-blue-600">12</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <span class="text-blue-600 text-xl">📚</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Employees Enrolled</p>
+                                <p class="text-2xl font-bold text-green-600">38</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <span class="text-green-600 text-xl">👨‍🎓</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Completions This Month</p>
+                                <p class="text-2xl font-bold text-purple-600">15</p>
+                            </div>
+                            <div class="bg-purple-100 p-3 rounded-lg">
+                                <span class="text-purple-600 text-xl">🏆</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Overdue Training</p>
+                                <p class="text-2xl font-bold text-red-600">3</p>
+                            </div>
+                            <div class="bg-red-100 p-3 rounded-lg">
+                                <span class="text-red-600 text-xl">⚠️</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Training Programs -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Required Training Programs</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-medium">HIPAA Privacy & Security</h4>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Active</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">Annual HIPAA compliance training for all healthcare staff</p>
+                                <div class="flex justify-between text-sm">
+                                    <span>Completion Rate: 92%</span>
+                                    <span>Due: Dec 31, 2023</span>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-medium">CPR/First Aid Certification</h4>
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Renewal Due</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">Biennial CPR and First Aid certification</p>
+                                <div class="flex justify-between text-sm">
+                                    <span>Completion Rate: 78%</span>
+                                    <span>Due: Jan 15, 2024</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Professional Development</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-medium">Leadership Development Program</h4>
+                                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Optional</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">6-month leadership skills development program</p>
+                                <div class="flex justify-between text-sm">
+                                    <span>Enrolled: 8 employees</span>
+                                    <span>Next Cohort: Feb 2024</span>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 border rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-medium">Mental Health First Aid</h4>
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Available</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">Mental health awareness and intervention training</p>
+                                <div class="flex justify-between text-sm">
+                                    <span>Enrolled: 12 employees</span>
+                                    <span>Next Session: Jan 10, 2024</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Management Tab -->
+            <div id="users" class="tab-content p-8">
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">User Management</h2>
+                            <p class="text-gray-600">Manage user accounts, roles, and access permissions</p>
+                        </div>
+                        <button onclick="openAddUserModal()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            + Add New User
+                        </button>
+                    </div>
+                </div>
+
+                <!-- User Statistics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Users</p>
+                                <p class="text-2xl font-bold text-gray-800">47</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <span class="text-blue-600 text-xl">👥</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Active Users</p>
+                                <p class="text-2xl font-bold text-green-600">42</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <span class="text-green-600 text-xl">✅</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Pending Approval</p>
+                                <p class="text-2xl font-bold text-yellow-600">3</p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <span class="text-yellow-600 text-xl">⏳</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Inactive Users</p>
+                                <p class="text-2xl font-bold text-red-600">2</p>
+                            </div>
+                            <div class="bg-red-100 p-3 rounded-lg">
+                                <span class="text-red-600 text-xl">❌</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">User</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Role</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Company</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Last Login</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Status</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="bg-blue-100 p-2 rounded-full">
+                                                <span class="text-blue-600 font-medium">JD</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-800">John Doe</p>
+                                                <p class="text-sm text-gray-600">john.doe@evolveyourself.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <span class="role-badge role-admin">System Admin</span>
+                                    </td>
+                                    <td class="py-4 px-6">Evolve Yourself</td>
+                                    <td class="py-4 px-6">2 hours ago</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Active</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="editUser('john.doe')" class="text-blue-600 hover:text-blue-800 text-sm">Edit</button>
+                                            <button onclick="resetPassword('john.doe')" class="text-yellow-600 hover:text-yellow-800 text-sm">Reset Password</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Roles & Permissions Tab -->
+            <div id="roles" class="tab-content p-8">
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Roles & Permissions</h2>
+                            <p class="text-gray-600">Configure user roles and their access permissions</p>
+                        </div>
+                        <button onclick="createCustomRole()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            + Create Custom Role
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Role Management -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">System Roles</h3>
+                        <div class="space-y-4">
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium text-gray-800">System Administrator</h4>
+                                    <span class="role-badge role-admin">Admin</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">Full system access and user management</p>
+                                <div class="flex space-x-2">
+                                    <button onclick="editRole('admin')" class="text-blue-600 hover:text-blue-800 text-sm">Edit Permissions</button>
+                                    <span class="text-gray-400">•</span>
+                                    <span class="text-sm text-gray-500">3 users assigned</span>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium text-gray-800">HR Manager</h4>
+                                    <span class="role-badge role-hr">HR</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">Employee management and HR operations</p>
+                                <div class="flex space-x-2">
+                                    <button onclick="editRole('hr')" class="text-blue-600 hover:text-blue-800 text-sm">Edit Permissions</button>
+                                    <span class="text-gray-400">•</span>
+                                    <span class="text-sm text-gray-500">5 users assigned</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Permission Matrix -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Permission Matrix</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="text-left py-2 px-2 font-medium text-gray-700">Permission</th>
+                                        <th class="text-center py-2 px-1 font-medium text-gray-700">Admin</th>
+                                        <th class="text-center py-2 px-1 font-medium text-gray-700">HR</th>
+                                        <th class="text-center py-2 px-1 font-medium text-gray-700">Manager</th>
+                                        <th class="text-center py-2 px-1 font-medium text-gray-700">Employee</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="py-2 px-2">User Management</td>
+                                        <td class="text-center py-2 px-1"><span class="text-green-600">✓</span></td>
+                                        <td class="text-center py-2 px-1"><span class="text-green-600">✓</span></td>
+                                        <td class="text-center py-2 px-1"><span class="text-red-600">✗</span></td>
+                                        <td class="text-center py-2 px-1"><span class="text-red-600">✗</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-2">View Employee Files</td>
+                                        <td class="text-center py-2 px-1"><span class="text-green-600">✓</span></td>
+                                        <td class="text-center py-2 px-1"><span class="text-green-600">✓</span></td>
+                                        <td class="text-center py-2 px-1"><span class="text-yellow-600">△</span></td>
+                                        <td class="text-center py-2 px-1"><span class="text-red-600">✗</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Company Settings Tab -->
+            <div id="companies" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Company Settings</h2>
+                    <p class="text-gray-600">Manage company-specific configurations and branding</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Evolve Yourself Settings -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <span class="text-blue-600 text-xl">🚀</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold">Evolve Yourself</h3>
+                                <p class="text-sm text-gray-600">Personal development & coaching</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+                                <input type="text" value="Evolve Yourself" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Primary Color</label>
+                                <div class="flex space-x-2">
+                                    <input type="color" value="#3b82f6" class="w-12 h-10 border border-gray-300 rounded">
+                                    <input type="text" value="#3b82f6" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <button onclick="saveCompanySettings('evolve')" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                                Save Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sims Social Service Settings -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <span class="text-green-600 text-xl">🤝</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold">Sims Social Service</h3>
+                                <p class="text-sm text-gray-600">Community & social services</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+                                <input type="text" value="Sims Social Service" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Primary Color</label>
+                                <div class="flex space-x-2">
+                                    <input type="color" value="#10b981" class="w-12 h-10 border border-gray-300 rounded">
+                                    <input type="text" value="#10b981" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <button onclick="saveCompanySettings('sims')" class="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors font-medium">
+                                Save Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Logs Tab -->
+            <div id="audit" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Audit Logs</h2>
+                    <p class="text-gray-600">Track system activities and user actions</p>
+                </div>
+
+                <!-- Audit Log Table -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Timestamp</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">User</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Action</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6 text-sm">Dec 11, 2023 2:30 PM</td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="bg-blue-100 p-1 rounded-full">
+                                                <span class="text-blue-600 text-xs font-medium">JD</span>
+                                            </div>
+                                            <span class="text-sm">John Doe</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">User Created</span>
+                                    </td>
+                                    <td class="py-4 px-6 text-sm">Created user account for Emily Brown</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings Tab -->
+            <div id="security" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Security Settings</h2>
+                    <p class="text-gray-600">Configure system security and authentication policies</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Password Policy -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Password Policy</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Minimum Password Length</label>
+                                <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option>8 characters</option>
+                                    <option>10 characters</option>
+                                    <option selected>12 characters</option>
+                                    <option>16 characters</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Session Management -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Session Management</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Session Timeout</label>
+                                <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option>15 minutes</option>
+                                    <option selected>30 minutes</option>
+                                    <option>1 hour</option>
+                                    <option>2 hours</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button onclick="saveSecuritySettings()" class="bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        Save Security Settings
+                    </button>
+                </div>
+            </div>
+
+            <!-- User Profile Tab -->
+            <div id="profile" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">My Profile</h2>
+                    <p class="text-gray-600">Manage your personal information and account settings</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Personal Information -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">👤</span>
+                            Personal Information
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                                    <input type="text" value="John" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                                    <input type="text" value="Doe" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input type="email" value="john.doe@company.com" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                <input type="tel" value="(555) 123-4567" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                                <input type="text" value="Information Technology" readonly class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 text-gray-600">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Position</label>
+                                <input type="text" value="Senior Developer" readonly class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 text-gray-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Settings -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            <span class="mr-2">⚙️</span>
+                            Account Settings
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                                <input type="password" placeholder="Enter current password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                                <input type="password" placeholder="Enter new password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                                <input type="password" placeholder="Confirm new password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div class="border-t pt-4">
+                                <h4 class="font-medium text-gray-800 mb-3">Notification Preferences</h4>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                        <span class="ml-2 text-sm text-gray-700">Email notifications for time off approvals</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                        <span class="ml-2 text-sm text-gray-700">SMS alerts for urgent updates</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                        <span class="ml-2 text-sm text-gray-700">Weekly summary reports</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end space-x-4">
+                    <button onclick="cancelProfileChanges()" class="bg-gray-300 text-gray-700 py-3 px-6 rounded-lg hover:bg-gray-400 transition-colors font-medium">
+                        Cancel
+                    </button>
+                    <button onclick="saveProfileChanges()" class="bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+
+            <!-- Payment Systems Tab -->
+            <div id="payments" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Payment Systems</h2>
+                    <p class="text-gray-600">Configure payment processors and billing settings</p>
+                </div>
+
+                <!-- Payment Provider Selection -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-blue-100 p-3 rounded-lg">
+                                    <span class="text-blue-600 text-xl">💳</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold">Stripe</h3>
+                                    <p class="text-sm text-gray-600">Online payments</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="stripe-enabled" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                <label for="stripe-enabled" class="ml-2 text-sm text-gray-700">Enabled</label>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Publishable Key</label>
+                                <input type="text" placeholder="pk_test_..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Secret Key</label>
+                                <input type="password" placeholder="sk_test_..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                            </div>
+                            <button onclick="testStripeConnection()" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm">
+                                Test Connection
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-green-100 p-3 rounded-lg">
+                                    <span class="text-green-600 text-xl">🟦</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold">Square</h3>
+                                    <p class="text-sm text-gray-600">In-person & online</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="square-enabled" class="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500">
+                                <label for="square-enabled" class="ml-2 text-sm text-gray-700">Enabled</label>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Application ID</label>
+                                <input type="text" placeholder="sandbox-sq0idb..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Access Token</label>
+                                <input type="password" placeholder="EAAAEOb3..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm">
+                            </div>
+                            <button onclick="testSquareConnection()" class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors font-medium text-sm">
+                                Test Connection
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-yellow-100 p-3 rounded-lg">
+                                    <span class="text-yellow-600 text-xl">🅿️</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold">PayPal</h3>
+                                    <p class="text-sm text-gray-600">Digital payments</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="paypal-enabled" class="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500">
+                                <label for="paypal-enabled" class="ml-2 text-sm text-gray-700">Enabled</label>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Client ID</label>
+                                <input type="text" placeholder="AYjcyDKflPBAhVK..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Client Secret</label>
+                                <input type="password" placeholder="EHLNXAiCfiGnK..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm">
+                            </div>
+                            <button onclick="testPayPalConnection()" class="w-full bg-yellow-600 text-white py-2 px-4 rounded-lg hover:bg-yellow-700 transition-colors font-medium text-sm">
+                                Test Connection
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Settings -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border">
+                    <h3 class="text-xl font-semibold mb-4">Payment Configuration</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Default Currency</label>
+                                <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="CAD">CAD - Canadian Dollar</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Payment Processing Fee</label>
+                                <div class="flex items-center space-x-2">
+                                    <input type="number" value="2.9" step="0.1" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <span class="text-gray-600">%</span>
+                                    <span class="text-gray-600">+</span>
+                                    <span class="text-gray-600">$</span>
+                                    <input type="number" value="0.30" step="0.01" class="w-20 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Webhook Endpoint</label>
+                                <input type="url" value="https://yourapp.com/webhooks/payments" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                    <span class="ml-2 text-sm text-gray-700">Enable automatic invoice generation</span>
+                                </label>
+                            </div>
+                            <div>
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                    <span class="ml-2 text-sm text-gray-700">Send payment confirmation emails</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button onclick="savePaymentSettings()" class="bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        Save Payment Settings
+                    </button>
+                </div>
+            </div>
+
+            <!-- Company Management Tab -->
+            <div id="company-management" class="tab-content p-8">
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Company Management</h2>
+                            <p class="text-gray-600">Manage all companies on the platform</p>
+                        </div>
+                        <button onclick="addNewCompany()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            + Add New Company
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Company Statistics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Active Companies</p>
+                                <p class="text-2xl font-bold text-green-600">42</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <span class="text-green-600 text-xl">🏢</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Trial Companies</p>
+                                <p class="text-2xl font-bold text-yellow-600">8</p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <span class="text-yellow-600 text-xl">⏳</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Suspended</p>
+                                <p class="text-2xl font-bold text-red-600">3</p>
+                            </div>
+                            <div class="bg-red-100 p-3 rounded-lg">
+                                <span class="text-red-600 text-xl">⛔</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">New This Month</p>
+                                <p class="text-2xl font-bold text-blue-600">5</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <span class="text-blue-600 text-xl">📈</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Companies Table -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Company</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Industry</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Subscription</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Users</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Status</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="bg-blue-100 p-2 rounded-full">
+                                                <span class="text-blue-600 text-sm">🚀</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-800">Evolve Yourself</p>
+                                                <p class="text-sm text-gray-600">Personal Development</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">Coaching & Wellness</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs">Professional</span>
+                                    </td>
+                                    <td class="py-4 px-6">24</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Active</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="manageCompany('evolve-yourself')" class="text-blue-600 hover:text-blue-800 text-sm">Manage</button>
+                                            <button onclick="viewCompanyAnalytics('evolve-yourself')" class="text-green-600 hover:text-green-800 text-sm">Analytics</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="bg-green-100 p-2 rounded-full">
+                                                <span class="text-green-600 text-sm">🤝</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-800">Sims Social Service</p>
+                                                <p class="text-sm text-gray-600">Community Services</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">Healthcare & Social</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Basic</span>
+                                    </td>
+                                    <td class="py-4 px-6">18</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Active</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="manageCompany('sims-social')" class="text-blue-600 hover:text-blue-800 text-sm">Manage</button>
+                                            <button onclick="viewCompanyAnalytics('sims-social')" class="text-green-600 hover:text-green-800 text-sm">Analytics</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="bg-purple-100 p-2 rounded-full">
+                                                <span class="text-purple-600 text-sm">🧘</span>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-800">Mindful Wellness Center</p>
+                                                <p class="text-sm text-gray-600">Mental Health</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">Mental Health</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Trial</span>
+                                    </td>
+                                    <td class="py-4 px-6">12</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium">Trial</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="manageCompany('mindful-wellness')" class="text-blue-600 hover:text-blue-800 text-sm">Manage</button>
+                                            <button onclick="convertTrial('mindful-wellness')" class="text-purple-600 hover:text-purple-800 text-sm">Convert</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platform Subscriptions Tab -->
+            <div id="platform-subscriptions" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Platform Subscriptions</h2>
+                    <p class="text-gray-600">Manage subscription plans across all companies</p>
+                </div>
+
+                <!-- Subscription Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-lg font-semibold mb-4">Basic Plan</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Price:</span>
+                                <span class="font-medium">$29/month</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Companies:</span>
+                                <span class="font-medium">18</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Revenue:</span>
+                                <span class="font-medium text-green-600">$522/month</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-lg font-semibold mb-4">Professional Plan</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Price:</span>
+                                <span class="font-medium">$79/month</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Companies:</span>
+                                <span class="font-medium">24</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Revenue:</span>
+                                <span class="font-medium text-green-600">$1,896/month</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-lg font-semibold mb-4">Enterprise Plan</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Price:</span>
+                                <span class="font-medium">$199/month</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Companies:</span>
+                                <span class="font-medium">5</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Revenue:</span>
+                                <span class="font-medium text-green-600">$995/month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Subscription Changes -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="p-6 border-b">
+                        <h3 class="text-xl font-semibold">Recent Subscription Changes</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Date</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Company</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Change</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Revenue Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6 text-sm">Dec 11, 2023</td>
+                                    <td class="py-4 px-6">Evolve Yourself</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Upgraded to Professional</span>
+                                    </td>
+                                    <td class="py-4 px-6 text-green-600">+$50/month</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6 text-sm">Dec 10, 2023</td>
+                                    <td class="py-4 px-6">Mindful Wellness Center</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Started Trial</span>
+                                    </td>
+                                    <td class="py-4 px-6 text-gray-600">$0/month</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platform Payments Tab -->
+            <div id="platform-payments" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Platform Payments</h2>
+                    <p class="text-gray-600">Monitor all payment transactions across companies</p>
+                </div>
+
+                <!-- Payment Statistics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Revenue</p>
+                                <p class="text-2xl font-bold text-green-600">$24,890</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <span class="text-green-600 text-xl">💰</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Successful Payments</p>
+                                <p class="text-2xl font-bold text-blue-600">247</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <span class="text-blue-600 text-xl">✅</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Failed Payments</p>
+                                <p class="text-2xl font-bold text-red-600">8</p>
+                            </div>
+                            <div class="bg-red-100 p-3 rounded-lg">
+                                <span class="text-red-600 text-xl">❌</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Processing Fees</p>
+                                <p class="text-2xl font-bold text-yellow-600">$721</p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <span class="text-yellow-600 text-xl">💳</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="p-6 border-b">
+                        <h3 class="text-xl font-semibold">Recent Platform Transactions</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Date</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Company</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Plan</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Amount</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Status</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6 text-sm">Dec 11, 2023</td>
+                                    <td class="py-4 px-6">Evolve Yourself</td>
+                                    <td class="py-4 px-6">Professional</td>
+                                    <td class="py-4 px-6">$79.00</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Paid</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <button onclick="viewPlatformTransaction('txn_456')" class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6 text-sm">Dec 10, 2023</td>
+                                    <td class="py-4 px-6">Community Care Solutions</td>
+                                    <td class="py-4 px-6">Basic</td>
+                                    <td class="py-4 px-6">$29.00</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium">Failed</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <button onclick="retryPayment('txn_457')" class="text-yellow-600 hover:text-yellow-800 text-sm">Retry</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platform Analytics Tab -->
+            <div id="platform-analytics" class="tab-content p-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Platform Analytics</h2>
+                    <p class="text-gray-600">Comprehensive analytics across all companies</p>
+                </div>
+
+                <!-- Analytics Overview -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">Revenue Trends</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                                <span class="text-sm font-medium">This Month</span>
+                                <span class="text-lg font-bold text-green-600">$24,890</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                <span class="text-sm font-medium">Last Month</span>
+                                <span class="text-lg font-bold text-blue-600">$22,340</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                                <span class="text-sm font-medium">Growth Rate</span>
+                                <span class="text-lg font-bold text-purple-600">+11.4%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold mb-4">User Engagement</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                <span class="text-sm font-medium">Daily Active Users</span>
+                                <span class="text-lg font-bold text-blue-600">892</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                                <span class="text-sm font-medium">Session Duration</span>
+                                <span class="text-lg font-bold text-green-600">24m</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                                <span class="text-sm font-medium">Feature Usage</span>
+                                <span class="text-lg font-bold text-yellow-600">78%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Performing Companies -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="p-6 border-b">
+                        <h3 class="text-xl font-semibold">Top Performing Companies</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Company</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Users</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Revenue</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Growth</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Engagement</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6">Evolve Yourself</td>
+                                    <td class="py-4 px-6">24</td>
+                                    <td class="py-4 px-6">$79/month</td>
+                                    <td class="py-4 px-6 text-green-600">+15%</td>
+                                    <td class="py-4 px-6">
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-green-600 h-2 rounded-full" style="width: 85%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">Sims Social Service</td>
+                                    <td class="py-4 px-6">18</td>
+                                    <td class="py-4 px-6">$29/month</td>
+                                    <td class="py-4 px-6 text-green-600">+8%</td>
+                                    <td class="py-4 px-6">
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-blue-600 h-2 rounded-full" style="width: 72%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Management Tab -->
+            <div id="subscriptions" class="tab-content p-8">
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Subscription Management</h2>
+                            <p class="text-gray-600">Manage subscription plans and customer billing</p>
+                        </div>
+                        <button onclick="createSubscriptionPlan()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            + Create New Plan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Subscription Statistics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Active Subscriptions</p>
+                                <p class="text-2xl font-bold text-green-600">247</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <span class="text-green-600 text-xl">📊</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Monthly Revenue</p>
+                                <p class="text-2xl font-bold text-blue-600">$12,450</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <span class="text-blue-600 text-xl">💰</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Churn Rate</p>
+                                <p class="text-2xl font-bold text-yellow-600">3.2%</p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <span class="text-yellow-600 text-xl">📉</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Failed Payments</p>
+                                <p class="text-2xl font-bold text-red-600">8</p>
+                            </div>
+                            <div class="bg-red-100 p-3 rounded-lg">
+                                <span class="text-red-600 text-xl">⚠️</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Plans -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden mb-8">
+                    <div class="p-6 border-b">
+                        <h3 class="text-xl font-semibold">Subscription Plans</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Plan Name</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Price</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Billing Cycle</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Active Subscribers</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Status</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div>
+                                            <p class="font-medium text-gray-800">Basic Plan</p>
+                                            <p class="text-sm text-gray-600">Essential features for individuals</p>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">$29/month</td>
+                                    <td class="py-4 px-6">Monthly</td>
+                                    <td class="py-4 px-6">156</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Active</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="editSubscriptionPlan('basic')" class="text-blue-600 hover:text-blue-800 text-sm">Edit</button>
+                                            <button onclick="viewSubscribers('basic')" class="text-green-600 hover:text-green-800 text-sm">View Subscribers</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">
+                                        <div>
+                                            <p class="font-medium text-gray-800">Professional Plan</p>
+                                            <p class="text-sm text-gray-600">Advanced features for teams</p>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">$79/month</td>
+                                    <td class="py-4 px-6">Monthly</td>
+                                    <td class="py-4 px-6">91</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Active</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <div class="flex space-x-2">
+                                            <button onclick="editSubscriptionPlan('professional')" class="text-blue-600 hover:text-blue-800 text-sm">Edit</button>
+                                            <button onclick="viewSubscribers('professional')" class="text-green-600 hover:text-green-800 text-sm">View Subscribers</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="p-6 border-b">
+                        <h3 class="text-xl font-semibold">Recent Transactions</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Date</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Customer</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Plan</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Amount</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Status</th>
+                                    <th class="text-left py-4 px-6 font-medium text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6 text-sm">Dec 11, 2023</td>
+                                    <td class="py-4 px-6">
+                                        <div>
+                                            <p class="font-medium text-gray-800">Sarah Johnson</p>
+                                            <p class="text-sm text-gray-600">sarah.j@email.com</p>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-6">Professional Plan</td>
+                                    <td class="py-4 px-6">$79.00</td>
+                                    <td class="py-4 px-6">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Paid</span>
+                                    </td>
+                                    <td class="py-4 px-6">
+                                        <button onclick="viewTransaction('txn_123')" class="text-blue-600 hover:text-blue-800 text-sm">View Details</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all sidebar items
+            const sidebarItems = document.querySelectorAll('.sidebar-item');
+            sidebarItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked sidebar item
+            event.target.classList.add('active');
+        }
+
+        // Employee file functions
+        function loadEmployeeFile() {
+            const selectedEmployee = document.getElementById('file-employee-select').value;
+            const fileContent = document.getElementById('employee-file-content');
+            
+            if (selectedEmployee) {
+                fileContent.style.display = 'grid';
+            } else {
+                fileContent.style.display = 'none';
+            }
+        }
+
+        function uploadDocument() {
+            alert('Document upload functionality would open a file picker to upload employee documents like licenses, certifications, insurance cards, etc.');
+        }
+
+        function viewDocument(docType) {
+            alert(`Opening ${docType} document viewer. This would display the uploaded document in a secure viewer.`);
+        }
+
+        function renewLicense(licenseType) {
+            alert(`Initiating renewal process for ${licenseType}. This would guide through the renewal steps and update expiration dates.`);
+        }
+
+        function updateDocument(docType) {
+            alert(`Opening document update form for ${docType}. This would allow updating document information and uploading new versions.`);
+        }
+
+        function scheduleTest(testType) {
+            alert(`Opening scheduling system for ${testType}. This would allow booking appointments with approved providers.`);
+        }
+
+        function renewInsurance(insuranceType) {
+            alert(`Opening insurance renewal process for ${insuranceType}. This would guide through policy renewal and update coverage information.`);
+        }
+
+        function generateComplianceReport() {
+            alert('Generating comprehensive compliance report including:\n\n• Document status summary\n• Expiration alerts\n• Compliance gaps\n• Renewal recommendations\n\nReport will be available for download in PDF format.');
+        }
+
+        // Credentialing functions
+        function loadProviderCredentials() {
+            const selectedProvider = document.getElementById('credentialing-provider-select').value;
+            const credentialingContent = document.getElementById('credentialing-content');
+            const credentialingActions = document.getElementById('credentialing-actions');
+            
+            if (selectedProvider) {
+                credentialingContent.style.display = 'grid';
+                credentialingActions.style.display = 'block';
+            } else {
+                credentialingContent.style.display = 'none';
+                credentialingActions.style.display = 'none';
+            }
+        }
+
+        function addNewProvider() {
+            alert('Opening new provider registration form. This would collect:\n\n• Basic provider information\n• Professional credentials\n• Education and training history\n• Insurance and malpractice information\n• Specialty certifications');
+        }
+
+        function addMCO() {
+            alert('Opening MCO application form. This would allow:\n\n• Selecting managed care organization\n• Completing application requirements\n• Uploading required documents\n• Tracking application status');
+        }
+
+        function generateCredentialingPacket() {
+            alert('Generating comprehensive credentialing packet including:\n\n• Provider application forms\n• Professional licenses and certifications\n• Education verification\n• Malpractice insurance documentation\n• References and work history\n\nPacket will be compiled in PDF format for submission.');
+        }
+
+        function submitMCOApplication() {
+            alert('Submitting credentialing application to selected MCO. This would:\n\n• Validate all required documents\n• Submit application electronically\n• Generate tracking number\n• Set up status monitoring\n• Schedule follow-up reminders');
+        }
+
+        function scheduleCredentialingReview() {
+            alert('Scheduling credentialing review appointment. This would:\n\n• Check provider calendar availability\n• Book review meeting\n• Send calendar invitations\n• Prepare review checklist\n• Set up reminder notifications');
+        }
+
+        // Employee management functions
+        function openAddEmployeeModal() {
+            alert('Opening employee registration form with fields for:\n\n• Personal information\n• Employment details\n• Department and position\n• Contact information\n• Emergency contacts\n• Initial document uploads');
+        }
+
+        function viewEmployeeFile(employeeId) {
+            alert(`Opening comprehensive employee file for ${employeeId} including:\n\n• Personal information\n• Employment history\n• Document library\n• Training records\n• Performance reviews\n• Time off history`);
+        }
+
+        function editEmployee(employeeId) {
+            alert(`Opening employee editor for ${employeeId}. This allows updating:\n\n• Contact information\n• Job details\n• Department assignments\n• Salary and benefits\n• Document uploads`);
+        }
+
+        // Time off functions
+        function approveTimeOff(employeeId) {
+            alert(`Time off request approved for ${employeeId}. The employee will be notified via email and the request will be added to the calendar.`);
+        }
+
+        function denyTimeOff(employeeId) {
+            alert(`Time off request denied for ${employeeId}. Please provide a reason for denial. The employee will be notified with the explanation.`);
+        }
+
+        // Training functions
+        function createTrainingProgram() {
+            alert('Opening training program creator. This would allow:\n\n• Setting program details\n• Defining learning objectives\n• Uploading training materials\n• Setting completion requirements\n• Assigning to employees\n• Tracking progress');
+        }
+
+        // User management functions
+        function openAddUserModal() {
+            alert('Opening user creation form with fields for:\n\n• User credentials\n• Role assignment\n• Company association\n• Access permissions\n• Initial password setup');
+        }
+
+        function editUser(username) {
+            alert(`Opening user editor for ${username}. This allows modifying:\n\n• User details\n• Role assignments\n• Access permissions\n• Account status`);
+        }
+
+        function resetPassword(username) {
+            const newPassword = 'TempPass123!';
+            alert(`Password reset for ${username}\n\nNew temporary password: ${newPassword}\n\nThe user will be required to change this password on next login.`);
+        }
+
+        // Role management functions
+        function editRole(roleType) {
+            alert(`Opening role editor for ${roleType}. This allows modifying:\n\n• Role permissions\n• Access levels\n• Feature restrictions\n• User assignments`);
+        }
+
+        function createCustomRole() {
+            alert('Opening custom role creator. This allows:\n\n• Defining role name and description\n• Setting specific permissions\n• Configuring access levels\n• Assigning users to the new role');
+        }
+
+        // Company settings functions
+        function saveCompanySettings(company) {
+            const companyName = company === 'evolve' ? 'Evolve Yourself' : 'Sims Social Service';
+            alert(`${companyName} settings saved successfully!\n\nUpdated configurations:\n• Company branding\n• Default settings\n• User preferences\n• System integrations`);
+        }
+
+        // Security settings function
+        function saveSecuritySettings() {
+            alert('Security settings saved successfully!\n\nUpdated policies:\n• Password requirements\n• Session management\n• Authentication settings\n• Access controls');
+        }
+
+        // User role switching
+        function switchUserRole() {
+            const roleSelector = document.getElementById('user-role-selector');
+            const platformAdminSections = document.getElementById('platform-admin-sections');
+            const superAdminSections = document.getElementById('super-admin-sections');
+            const regularUserSections = document.getElementById('regular-user-sections');
+            const companySelector = document.getElementById('company-selector');
+            
+            // Hide all sections first
+            platformAdminSections.style.display = 'none';
+            superAdminSections.style.display = 'none';
+            regularUserSections.style.display = 'none';
+            companySelector.style.display = 'none';
+            
+            if (roleSelector.value === 'platform-admin') {
+                platformAdminSections.style.display = 'block';
+                showTab('platform-overview');
+            } else if (roleSelector.value === 'super-admin') {
+                superAdminSections.style.display = 'block';
+                companySelector.style.display = 'block';
+                showTab('dashboard');
+            } else {
+                regularUserSections.style.display = 'block';
+                showTab('profile');
+            }
+        }
+
+        // Company switching for super admins
+        function switchCompany() {
+            const currentCompany = document.getElementById('current-company').value;
+            alert(`Switched to ${currentCompany}. All data and settings now reflect this company's information.`);
+        }
+
+        // Profile management functions
+        function saveProfileChanges() {
+            alert('Profile changes saved successfully!\n\nUpdated information:\n• Personal details\n• Contact information\n• Notification preferences\n• Password (if changed)');
+        }
+
+        function cancelProfileChanges() {
+            alert('Changes cancelled. All modifications have been reverted to the original values.');
+        }
+
+        // Payment system functions
+        function testStripeConnection() {
+            alert('Testing Stripe connection...\n\n✅ Connection successful!\n• API keys validated\n• Webhook endpoint configured\n• Ready to process payments');
+        }
+
+        function testSquareConnection() {
+            alert('Testing Square connection...\n\n✅ Connection successful!\n• Application ID validated\n• Access token verified\n• Ready to process payments');
+        }
+
+        function testPayPalConnection() {
+            alert('Testing PayPal connection...\n\n✅ Connection successful!\n• Client credentials validated\n• Sandbox environment configured\n• Ready to process payments');
+        }
+
+        function savePaymentSettings() {
+            alert('Payment settings saved successfully!\n\nConfiguration updated:\n• Payment processors enabled\n• API credentials secured\n• Webhook endpoints configured\n• Currency and fee settings applied');
+        }
+
+        // Subscription management functions
+        function createSubscriptionPlan() {
+            alert('Opening subscription plan creator. This allows:\n\n• Setting plan name and description\n• Configuring pricing and billing cycle\n• Defining feature limitations\n• Setting up trial periods\n• Configuring automatic renewals');
+        }
+
+        function editSubscriptionPlan(planId) {
+            alert(`Editing ${planId} subscription plan. This allows:\n\n• Updating pricing and features\n• Modifying billing cycles\n• Changing plan descriptions\n• Setting promotional pricing\n• Managing grandfathered subscribers`);
+        }
+
+        function viewSubscribers(planId) {
+            alert(`Viewing subscribers for ${planId} plan:\n\n• Active subscriber list\n• Payment history\n• Subscription status\n• Renewal dates\n• Cancellation requests`);
+        }
+
+        function viewTransaction(transactionId) {
+            alert(`Transaction Details (${transactionId}):\n\n• Payment amount and method\n• Customer information\n• Subscription details\n• Processing fees\n• Refund options\n• Invoice generation`);
+        }
+
+        // Navigation functions
+        function returnToDashboard() {
+            alert('Returning to User Dashboard... This would navigate back to your personal dashboard.');
+        }
+
+        // Platform management functions
+        function addNewCompany() {
+            alert('Opening company registration form. This allows:\n\n• Company information setup\n• Initial admin user creation\n• Subscription plan selection\n• Payment method configuration\n• Custom branding setup\n• Feature access configuration');
+        }
+
+        function manageCompany(companyId) {
+            const companyNames = {
+                'evolve-yourself': 'Evolve Yourself',
+                'sims-social': 'Sims Social Service',
+                'mindful-wellness': 'Mindful Wellness Center'
+            };
+            const companyName = companyNames[companyId] || companyId;
+            alert(`Managing ${companyName}:\n\n• View company details\n• Manage subscription\n• Configure settings\n• View user activity\n• Access support tickets\n• Billing management`);
+        }
+
+        function viewCompanyAnalytics(companyId) {
+            const companyNames = {
+                'evolve-yourself': 'Evolve Yourself',
+                'sims-social': 'Sims Social Service',
+                'mindful-wellness': 'Mindful Wellness Center'
+            };
+            const companyName = companyNames[companyId] || companyId;
+            alert(`${companyName} Analytics:\n\n• User engagement metrics\n• Feature usage statistics\n• Revenue and billing data\n• Growth trends\n• Performance benchmarks\n• Custom reports`);
+        }
+
+        function convertTrial(companyId) {
+            alert(`Converting trial to paid subscription:\n\n• Select subscription plan\n• Configure payment method\n• Set billing preferences\n• Apply promotional pricing\n• Activate full features\n• Send welcome package`);
+        }
+
+        function viewPlatformTransaction(transactionId) {
+            alert(`Platform Transaction Details (${transactionId}):\n\n• Payment processor used\n• Company and plan details\n• Processing fees breakdown\n• Refund and chargeback status\n• Customer communication log\n• Financial reconciliation`);
+        }
+
+        function retryPayment(transactionId) {
+            alert(`Retrying failed payment (${transactionId}):\n\n• Update payment method\n• Retry with same card\n• Send payment reminder\n• Apply grace period\n• Escalate to collections\n• Suspend account if needed`);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Comprehensive HR & Admin Management System loaded successfully');
+            // Initialize with platform admin view by default
+            switchUserRole();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9702de42e6596471',t:'MTc1NTM2NzYxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
